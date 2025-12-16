@@ -1,6 +1,6 @@
 name: arb_excel_converter_tool
 description: A command-line tool to convert Flutter's ARB localization files into a translatable Excel spreadsheet (XLSX).
-version: 1.0.1
+version: 1.0.2
 homepage: https://github.com/mohititian/arb_excel_converter_tool
 repository: https://github.com/mohititian/arb_excel_converter_tool
 issue_tracker: https://github.com/mohititian/arb_excel_converter_tool/issues # Optional, but good practice
@@ -8,7 +8,6 @@ environment:
   sdk: '>=3.0.0 <4.0.0'
 dependencies:
   excel: ^2.1.0
-  path: ^1.8.3
   args: ^2.5.0
   archive: ^3.1.0
 

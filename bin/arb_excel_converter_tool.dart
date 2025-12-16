@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:excel/excel.dart';
-import 'package:path/path.dart' as p;
 import 'package:args/args.dart';
 
 void main(List<String> arguments) async {
@@ -55,9 +54,10 @@ void main(List<String> arguments) async {
     final Map<String, dynamic> arbData = json.decode(arbContent);
 
     final excel = Excel.createExcel();
-    // Rename default sheet
+
+    // FIX: Instead of renaming the default sheet (which causes the 'unmodifiable list' error),
+    // we access our desired sheet directly.
     final sheetName = 'Localizations';
-    excel.rename(excel.getDefaultSheet()!, sheetName);
     final sheet = excel[sheetName];
 
     // 3. Add Header Row
@@ -83,7 +83,10 @@ void main(List<String> arguments) async {
     }
 
     // 5. Save the file
-    final outputBytes = excel.save(fileName: p.basename(outputPath));
+    // Note: If you use the latest 'excel' package, you might need to remove 'fileName'
+    // and just use excel.save() as it returns the bytes.
+    final outputBytes = excel.save();
+
     if (outputBytes == null) {
       throw Exception('Failed to encode Excel file.');
     }
