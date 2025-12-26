@@ -1,122 +1,106 @@
 # 🚀 ARB Excel Converter Tool
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+**Bridge the gap between developers and translators.** Convert Flutter `.arb` localization files into Excel spreadsheets and back again with ease.
 
-**A powerful command-line utility to convert Flutter's `.arb` localization files into a translatable Excel spreadsheet (`.xlsx`).**
+---
 
-This tool simplifies the localization workflow by extracting keys, values, and descriptions from your primary `.arb` file into a structured spreadsheet, making it easy for translators to work with.
+## 🔄 The Full Localization Loop
+
+1. **Export:** Generate an Excel sheet from your primary ARB file.
+2. **Translate:** Give the Excel sheet to your translators (no JSON knowledge required).
+3. **Import:** Convert the translated Excel sheet back into a valid ARB file.
 
 ---
 
 ## ✨ Features
 
-* **Key Extraction:** Extracts all localization keys (e.g., `helloWorld`).
-* **Value Extraction:** Extracts the default language value (e.g., "Hello World").
-* **Description Support:** Includes the `@description` metadata, providing context for translators.
-* **Clean Output:** Generates a single Excel file with a clear structure (`Key`, `Value`, `Description`).
-* **Zero Config:** Optimized for standard Flutter localization projects.
+* **📦 Two-Way Sync:** Support for both `export` (ARB → Excel) and `import` (Excel → ARB).
+* **🔍 Metadata Support:** Extracts and injects `@description` metadata to provide context for translators.
+* **🛡️ Type Safety:** Built with the latest `excel 4.x` standards for robust file handling.
+* **🎨 Pretty Formatting:** Imported ARB files are automatically formatted with 2-space indentation.
+* **💻 Zero Config:** Optimized for standard Flutter localization paths (`lib/l10n/`).
 
 ---
 
 ## 📦 Installation
 
-This is a global command-line tool published on pub.dev.
-
-### 1. Activate the Tool Globally
-
-Install the package directly from pub.dev using the Dart package manager:
+This is a global command-line tool. Install it once and use it in any Flutter project:
 
 ```bash
 dart pub global activate arb_excel_converter_tool
-````
 
-### 2\. Verify Installation
-
-Ensure your Dart SDK `bin` folder is in your system's **PATH**, then check if the tool is ready:
-
-```bash
-arb_export --help
 ```
 
------
+> **Note:** Ensure your Dart SDK `bin` folder is in your system **PATH** to run the tool from anywhere.
+
+---
 
 ## 📖 How to Use
 
-Always run the command from the **root directory** of your Flutter project (where your `pubspec.yaml` is located).
+Use the `arb_tool` command from your **project root**.
 
-### 1\. Basic Conversion (Recommended)
+### 1. Export (ARB ➡️ Excel)
 
-If your localization file is in the default Flutter path (`lib/l10n/app_en.arb`), simply run:
-
-```bash
-arb_export
-```
-
-This will automatically generate a file named `localization_export.xlsx` in your current folder.
-
-### 2\. Custom Input and Output
-
-If you have a custom file name or want to specify the output location:
+Convert your source ARB file into a spreadsheet for translation.
 
 ```bash
-arb_export --input lib/l10n/intl_en.arb --output my_translations.xlsx
+# Default: Converts lib/l10n/app_en.arb ➡️ localization_export.xlsx
+arb_tool export
+
+# Custom paths
+arb_tool export -i lib/l10n/intl_en.arb -o translations_v1.xlsx
+
 ```
 
-### 3\. Usage with Absolute Paths
+### 2. Import (Excel ➡️ ARB)
 
-You can also point to files outside your current directory by providing the full path:
+Bring translated strings back into your Flutter project.
 
 ```bash
-arb_export -i /Users/name/Projects/myapp/lib/l10n/app_en.arb -o /Users/name/Desktop/export.xlsx
+# Default: Converts localization_export.xlsx ➡️ lib/l10n/app_en.arb
+arb_tool import
+
+# Custom paths (e.g., importing a specific language)
+arb_tool import -i translations_es.xlsx -o lib/l10n/app_es.arb
+
 ```
 
------
+---
 
 ## 🛠 Available Options
 
-| Option | Short | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `--input` | `-i` | `lib/l10n/app_en.arb` | Path to the source `.arb` file. |
-| `--output` | `-o` | `localization_export.xlsx` | Path/Name for the generated `.xlsx` file. |
-| `--help` | `-h` | N/A | Show all available flags and usage instructions. |
+| Option | Short | Default (Export) | Default (Import) | Description |
+| --- | --- | --- | --- | --- |
+| `--input` | `-i` | `lib/l10n/app_en.arb` | `localization_export.xlsx` | Path to source file. |
+| `--output` | `-o` | `localization_export.xlsx` | `lib/l10n/app_en.arb` | Path/Name for result. |
+| `--help` | `-h` | N/A | N/A | Show usage instructions. |
 
------
+---
 
-## 📝 Example Mapping
+## 📝 Mapping Example
 
-The tool converts your JSON-based ARB data into a structured table:
+Your metadata is preserved! The tool maps ARB structures to Excel columns like this:
 
-**ARB Input:**
+| ARB Key | ARB Value | @Description | ➡️ | Excel Columns |
+| --- | --- | --- | --- | --- |
+| `loginBtn` | "Sign In" | "Button on login" |  | **Key** |
 
-```json
-{
-  "loginTitle": "Welcome Back",
-  "@loginTitle": {
-    "description": "The title shown on the login screen"
-  }
-}
-```
-
-**Excel Output:**
-
-| Key | Value | Description |
-| :--- | :--- | :--- |
-| **loginTitle** | Welcome Back | The title shown on the login screen |
-
------
+---
 
 ## 💡 Troubleshooting
 
-* **"Command not found":** Make sure the Dart SDK global binaries are in your system PATH.
-* **"File not found":** Ensure you are running the command from the project root or providing the correct relative path to your `.arb` file.
-* **Crash on MacOS:** Ensure you are using version **1.0.2** or higher to avoid "unmodifiable list" errors.
+* **"Command not found":** You likely need to add the pub-cache bin to your PATH. On macOS/Linux, this is usually `~/.pub-cache/bin`.
+* **Empty Rows:** The tool automatically skips empty rows or rows missing a "Key" during the import process.
+* **Indentation:** The tool enforces a 2-space JSON indentation to keep your git diffs clean.
 
------
+---
 
 ## 🤝 Feedback & Issues
 
-I created this tool to make Flutter localization easier\! If you find any issues or have a feature request, please report them on the [GitHub Issues](https://github.com/mohititian/arb_excel_converter_tool/issues) page.
+I created this tool to make Flutter localization easier! If you find it helpful, please **give it a Like on pub.dev**.
 
-Created by **Mohit**
+Found a bug? [Report it on GitHub](https://github.com/mohititian/arb_excel_converter_tool/issues).
 
-```
+Created by **[Mohit](https://www.google.com/search?q=https://github.com/mohititian)**
+
+---

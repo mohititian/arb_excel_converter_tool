@@ -1,0 +1,12 @@
+# Personal IDE settings
+.idea/
+*.iml
+
+# Local testing files
+*.xlsx
+
+# Compiled Dart files
+.dart_tool/
+.packages
+pubspec.lock
+*.snapshot
