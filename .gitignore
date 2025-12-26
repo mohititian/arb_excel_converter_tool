@@ -10,3 +10,9 @@
 .packages
 pubspec.lock
 *.snapshot
+
+# Local artifacts
+package_config.json
+
+# Test data
+lib/l10n/
