@@ -7,22 +7,26 @@ import 'package:excel/excel.dart';
 void main(List<String> arguments) async {
   final parser = ArgParser(usageLineLength: 100);
 
-  // 1. Define Export Command with Description
+  // 1. Define Export Command
   final exportParser = parser.addCommand('export');
+  exportParser.addFlag('help',
+      abbr: 'h', negatable: false, help: 'Show export usage.');
   _addExportFlags(exportParser);
 
-  // 2. Define Import Command with Description
+  // 2. Define Import Command
   final importParser = parser.addCommand('import');
+  importParser.addFlag('help',
+      abbr: 'h', negatable: false, help: 'Show import usage.');
   _addImportFlags(importParser);
 
-  // 3. Global Help Flag
+  // 3. Global Help Flag (for "arb_tool -h")
   parser.addFlag('help',
       abbr: 'h', negatable: false, help: 'Show this help menu.');
 
   try {
     final results = parser.parse(arguments);
 
-    // If "help" is used or NO command is provided, show help
+    // Case A: Global help requested OR no command provided
     if (results['help'] == true || results.command == null) {
       _printUsage(parser, results.command?.name);
       return;
@@ -30,21 +34,27 @@ void main(List<String> arguments) async {
 
     final cmd = results.command!;
 
-    // Check for help flag on the sub-command level (e.g., arb_tool import -h)
-    if (cmd['help'] == true) {
+    // Case B: Help requested within a subcommand (e.g., "arb_tool export -h")
+    // We check if the flag was actually parsed for the specific subcommand
+    if (cmd.options.contains('help') && cmd['help'] == true) {
       _printUsage(parser, cmd.name);
       return;
     }
 
+    // Case C: Run the actual logic
     if (cmd.name == 'export') {
       await handleExport(cmd);
     } else if (cmd.name == 'import') {
       await handleImport(cmd);
     }
-  } catch (e) {
-    // Check if the error is just a missing flag or invalid command
-    print('❌ Error: $e');
+  } on ArgParserException catch (e) {
+    // This catches unknown flags or formatting errors specifically from ArgParser
+    print('❌ Error: ${e.message}');
     print('💡 Try "arb_tool --help" for more information.');
+    exit(1);
+  } catch (e) {
+    // This catches unexpected logic errors
+    print('❌ Unexpected Error: $e');
     exit(1);
   }
 }
